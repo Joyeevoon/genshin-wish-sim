@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="screen-orientation" content="landscape">
+<meta name="x5-orientation" content="landscape">
+<meta name="full-screen" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>祈愿 · 自定义角色卡池（模拟器）</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ 祈愿主界面 ============ -->
+  <section id="home" class="layer">
+    <div class="sky"><i class="cl c1"></i><i class="cl c2"></i><i class="cl c3"></i><i class="cl c4"></i><i class="cl c5"></i><i class="shade"></i></div>
+    <div class="stage" id="homeStage">
+      <div class="rail"><i class="rail-star"></i></div>
+      <div class="wish-title"><span class="ico-wish"></span>祈愿</div>
+      <button class="guide-btn" id="openGuide" type="button">? 玩法</button>
+      <button class="edit-btn" id="openEdit" type="button"><svg viewBox="0 0 24 24"><path d="M4 17.5V20h2.5L17 9.5 14.5 7zM19.7 6.8a1 1 0 000-1.4l-1.1-1.1a1 1 0 00-1.4 0l-1.6 1.6 2.5 2.5z"/></svg>自定义</button>
+
+      <div class="tabs">
+        <button class="tab tab1 on" id="tab1" type="button"><i class="tab-line"></i><div class="slot" id="slotThumb"><img alt=""></div><span class="tab-empty">＋</span></button>
+        <button class="tab tabx" data-t="2" type="button"><img src="assets/tab2.webp" alt=""></button>
+        <button class="tab tabx" data-t="3" type="button"><img src="assets/tab3.webp" alt=""></button>
+        <button class="tab tabx" data-t="4" type="button"><img src="assets/tab4.webp" alt=""></button>
+      </div>
+
+      <div class="bar">
+        <div class="pill"><i class="ci" data-ic="glitter"></i><b id="vGlitter">0</b></div>
+        <div class="pill"><i class="ci" data-ic="dust"></i><b id="vDust">0</b></div>
+        <div class="pill"><i class="ci" data-ic="primo"></i><b id="vPrimo">0</b><button class="plus" id="addPrimo" type="button">+</button></div>
+        <div class="pill"><i class="ci" data-ic="fate"></i><b id="vFate">0</b></div>
+        <button class="xbtn" id="homeClose" type="button" aria-label="关闭"></button>
+      </div>
+
+      <div class="banner" id="banner">
+        <div class="bn-bg"><canvas id="bnFx"></canvas></div>
+        <div class="slot" id="slotBanner"><img alt=""></div>
+        <div class="bn-empty" id="bnEmpty"><div class="sil"></div><button type="button" id="bnUpload">上传角色立绘</button><p>支持 PNG / JPG，可在编辑里抠图</p></div>
+        <div class="bn-fade"></div>
+      </div>
+      <div class="bn-tag" data-f="tag" id="tTag"></div>
+      <div class="bn-title" data-f="title" id="tTitle"></div>
+      <div class="bn-up" data-f="upTitle" id="tUp"></div>
+      <div class="bn-bar" data-f="guarantee"><span class="spark">✦</span><span id="tGuar"></span></div>
+      <div class="bn-desc" data-f="desc" id="tDesc"></div>
+      <div class="bn-time" data-f="time"><span id="tTimeLabel"></span><b id="tTime"></b></div>
+
+      <div class="nameblk" data-f="name">
+        <i class="nb-shade"></i>
+        <div class="elem" id="elHome"></div>
+        <div class="nb-name" id="tName"></div>
+        <span class="up-badge" id="upBadge">UP!</span>
+        <div class="stars" id="stHome"></div>
+        <div class="nb-epi" id="tEpi"></div>
+      </div>
+
+      <button class="sbtn s1" id="btnShop" type="button">尘辉兑换</button>
+      <button class="sbtn s2" id="btnDetail" type="button">详情</button>
+      <button class="sbtn s3" id="btnHist" type="button">历史记录</button>
+
+      <button class="wbtn w1" id="pull1" type="button"><i class="chev l"></i><i class="chev r"></i><span>祈愿1次</span><em><i class="ci" data-ic="fatebtn"></i>x 1</em></button>
+      <button class="wbtn w10" id="pull10" type="button"><i class="chev l"></i><i class="chev r"></i><span>祈愿10次</span><em><i class="ci" data-ic="fatebtn"></i>x 10</em></button>
+      <div class="uid" id="tUid"></div>
+      <div class="sim-mark">粉丝制作模拟器，存在些许误差为正常现象 · 非官方</div>
+
+      <div id="guide" class="hide">
+        <div class="gd-hole" id="gdHole"></div>
+        <div class="gd-tip" id="gdTip"><b id="gdStep"></b><p id="gdText"></p><div class="gd-btns"><button type="button" id="gdSkip">跳过引导</button><button type="button" id="gdPrev">上一步</button><button type="button" class="pri" id="gdNext">下一步</button></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 抽卡动画 ============ -->
+  <section id="vidLayer" class="layer hide">
+    <video id="vid" src="assets/pull.mp4" playsinline webkit-playsinline muted preload="auto"></video>
+    <div class="vid-load" id="vidLoad"><i><b></b></i><span>加载祈愿动画…</span></div>
+    <button class="tap-play hide" id="tapPlay" type="button">点击播放</button>
+    <button class="skip vskip" id="vSkip" type="button">跳过 <i>▸</i></button>
+    <div class="burst" id="burst"></div>
+  </section>
+
+  <!-- ============ 单角色展示（图3） ============ -->
+  <section id="reveal" class="layer hide">
+    <canvas id="rvSky"></canvas>
+    <div class="stage">
+      <div class="rv-ink"></div>
+      <div class="slot rv-fig" id="slotReveal"><img alt=""></div>
+      <div class="rv-info">
+        <div class="elem" id="elReveal"></div>
+        <div class="rv-name" id="rvName"></div>
+        <div class="stars rv-stars" id="stReveal"></div>
+        <div class="rv-epi" id="rvEpi"></div>
+      </div>
+      <button class="skip" id="rvSkip" type="button">跳过 <i>▸</i></button>
+      <div class="first"><span>首次可获:</span><i class="ci" data-ic="primo"></i><b class="vFirst"></b></div>
+      <button class="share" type="button" data-share>分享</button>
+      <div class="rv-hint">点击任意位置继续</div>
+    </div>
+  </section>
+
+  <!-- ============ 十连结果（图4） ============ -->
+  <section id="summary" class="layer hide">
+    <div class="sm-bg"></div>
+    <div class="stage">
+      <div class="cards" id="cards"></div>
+      <button class="xbtn sm-x" id="smClose" type="button" aria-label="关闭"></button>
+      <div class="sm-hint">点击右上角 × 返回卡池</div>
+      <div class="first"><span>首次可获:</span><i class="ci" data-ic="primo"></i><b class="vFirst"></b></div>
+      <button class="share" type="button" data-share>分享</button>
+    </div>
+  </section>
+
+  <div id="flash"></div>
+
+  <!-- ============ 自定义抽屉 ============ -->
+  <aside id="drawer" class="hide">
+    <header><b>自定义卡池</b><button id="closeEdit" type="button" aria-label="关闭">×</button></header>
+    <div class="dw-body">
+      <h4>角色立绘</h4>
+      <div class="up-row">
+        <div class="up-thumb" id="upThumb"></div>
+        <div class="up-btns">
+          <label class="btn pri">上传立绘<input type="file" accept="image/*" id="fileArt" hidden></label>
+          <button class="btn" id="openCut" type="button">抠图</button>
+          <label class="chk"><input type="checkbox" id="useCut"> 使用抠图后的立绘</label>
+        </div>
+      </div>
+
+      <h4>立绘位置 <small>拖动移动 · 双指 / 滚轮缩放</small></h4>
+      <div class="seg" id="slotSeg">
+        <button data-s="banner" class="on" type="button">横幅立绘</button>
+        <button data-s="thumb" type="button">左侧格子</button>
+        <button data-s="reveal" type="button">抽卡展示</button>
+        <button data-s="card" type="button">十连卡片</button>
+      </div>
+      <div class="pv-wrap"><div class="pv" id="pv"><div class="pv-in" id="pvIn"><img alt=""></div></div></div>
+      <div class="rng"><span>缩放</span><input type="range" id="pvScale" min="20" max="500" step="1"><em id="pvScaleV">100%</em></div>
+      <div class="btns2"><button class="btn" id="fitOne" type="button">自动适配此处</button><button class="btn" id="fitAll" type="button">全部自动适配</button></div>
+
+      <h4>角色</h4>
+      <label class="fld"><span>角色名</span><input data-k="name" maxlength="12"></label>
+      <label class="fld"><span>称号小字</span><input data-k="epithet" maxlength="16"></label>
+      <div class="fld"><span>元素</span><div class="elpick" id="elPick"></div></div>
+      <label class="fld up-row2"><span>自定义图标</span><label class="btn sm">上传图标<input type="file" accept="image/*" id="fileIcon" hidden></label><button class="btn sm" id="clrIcon" type="button">用元素图标</button></label>
+      <label class="chk"><input type="checkbox" id="showUp"> 显示 UP! 标记</label>
+
+      <h4>卡池文案</h4>
+      <label class="fld"><span>卡池标签</span><input data-k="tag" maxlength="12"></label>
+      <label class="fld"><span>卡池名称</span><input data-k="title" maxlength="12"></label>
+      <label class="fld"><span>概率标题</span><input data-k="upTitle" maxlength="16"></label>
+      <label class="fld"><span>保底说明</span><input data-k="guarantee" maxlength="30"></label>
+      <label class="fld"><span>说明小字</span><textarea data-k="desc" maxlength="60" rows="3"></textarea></label>
+      <label class="fld"><span>时间标题</span><input data-k="timeLabel" maxlength="8"></label>
+      <label class="fld"><span>剩余时间</span><input data-k="time" maxlength="16"></label>
+      <label class="fld"><span>UID</span><input data-k="uid" maxlength="24"></label>
+
+      <h4>数值</h4>
+      <div class="nums">
+        <label class="fld"><span>无主的星辉</span><input type="number" min="0" data-c="glitter"></label>
+        <label class="fld"><span>无主的星尘</span><input type="number" min="0" data-c="dust"></label>
+        <label class="fld"><span>原石</span><input type="number" min="0" data-c="primo"></label>
+        <label class="fld"><span>纠缠之缘</span><input type="number" min="0" data-c="fate"></label>
+        <label class="fld"><span>首次可获</span><input type="number" min="0" data-k="firstGet"></label>
+      </div>
+      <div class="btns2"><button class="btn" id="resetText" type="button">恢复默认文案</button><button class="btn warn" id="clearArt" type="button">清除立绘</button></div>
+      <p class="note">所有内容只保存在当前浏览器里，不会上传。本页为粉丝自制模拟器，不涉及真实充值。</p>
+    </div>
+  </aside>
+
+  <!-- ============ 抠图编辑器 ============ -->
+  <section id="cutter" class="hide">
+    <div class="ct-box">
+      <header><b>立绘抠图</b><span id="ctTip">先用「智能抠图」，再用橡皮 / 恢复笔修边</span><button id="closeCut" type="button" aria-label="关闭">×</button></header>
+      <div class="ct-main">
+        <div class="ct-view" id="ctView"><div class="ct-canvas" id="ctWrap"><i class="ring" id="ring"></i></div><div class="ct-empty" id="ctEmpty">先上传一张角色立绘</div></div>
+        <div class="ct-tools">
+          <button class="btn pri" id="btnAI" type="button">智能抠图</button>
+          <div class="prog" id="aiProg"><i><b></b></i><span></span></div>
+          <button class="btn" id="btnEdge" type="button">去除纯色背景</button>
+          <div class="seg seg-v" id="toolSeg">
+            <button data-tool="move" class="on" type="button">查看</button>
+            <button data-tool="wand" type="button">魔棒</button>
+            <button data-tool="erase" type="button">橡皮</button>
+            <button data-tool="restore" type="button">恢复笔</button>
+          </div>
+          <div class="rng"><span>容差</span><input type="range" id="tol" min="4" max="80" value="26"><em id="tolV">26</em></div>
+          <div class="rng"><span>笔刷</span><input type="range" id="brush" min="6" max="120" value="36"><em id="brushV">36</em></div>
+          <div class="btns2"><button class="btn" id="btnUndo" type="button">撤销</button><button class="btn" id="btnReset" type="button">还原原图</button></div>
+          <button class="btn pri" id="cutDone" type="button">完成</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 弹窗 ============ -->
+  <section id="modal" class="hide"><div class="md-box"><header><b id="mdTitle"></b><button id="mdClose" type="button" aria-label="关闭">×</button></header><div class="md-body" id="mdBody"></div></div></section>
+
+  <div id="toast"></div>
+</div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
